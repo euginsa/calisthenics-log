@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calisthenics Log</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="theme-color" content="#1f4fd8"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE: plain, encouraging training logbook
+   IDEA: the program's own exercise cards, plus a staircase of progressions
+   PICTURE: each card's staircase shows which step of the ladder you're on
+   COLOUR and TYPE: chalk white, ink, cobalt accent, yellow only for level-ups; Barlow Condensed + Barlow
+   LAYOUT: one column on a phone, cards two-up on wide screens, big finish button */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#111318);--ink:light-dark(#15171c,#f1efe8);--mut:light-dark(#5b5f6d,#a6aab5);--line:light-dark(#e2e0d8,#2b2f39);--card:light-dark(#fff,#181b22);--acc:light-dark(#1f4fd8,#86a3ff);--accInk:light-dark(#fff,#0b0f1a);--soft:light-dark(#edf1fc,#1c2335);--hi:#ffd400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:32px}h3{font-size:28px}
+.band{padding:clamp(18px,3vw,40px) max(5vw,16px)}main{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:4px solid var(--ink)}
+.kick{margin:0 0 4px;color:var(--mut);font-weight:500}
+.tabs{display:flex;gap:6px}.tabs button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}.btn.sm{min-height:40px;padding:0 12px;font-size:15px}
+.btn.ghost{background:transparent}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 18px}
+.strip button{min-height:62px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--mut);font:600 13px Barlow,sans-serif;cursor:pointer;padding:6px 2px;line-height:1.2}
+.strip b{display:block;font:800 22px 'Barlow Condensed',sans-serif;color:var(--ink)}
+.strip .done{background:var(--soft)}.strip .now{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}.strip .now b{color:var(--acc)}
+.note{border-left:4px solid var(--acc);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:0 0 16px}
+.sum{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:var(--card)}
+.sum ul{margin:6px 0 10px;padding-left:20px}.sum .up{background:var(--hi);color:#15171c;padding:1px 6px;border-radius:4px;font-weight:600}
+.dayh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:6px 0 4px}.dayh .num{font-size:20px;color:var(--acc)}
+.tempo{color:var(--mut);margin:0 0 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.ch{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-weight:500;font-size:15px}
+.pips{display:flex;gap:4px;align-items:center}.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}.pips i.on{background:var(--acc)}
+.card h3{margin:4px 0 10px}
+.stairs{display:flex;align-items:end;gap:3px;height:56px;margin:0 0 12px}
+.stairs span{flex:1;background:var(--line);border-radius:3px 3px 0 0}.stairs .past{background:var(--mut)}.stairs .me{background:var(--acc)}
+.goal{margin:0 0 8px;font-size:17px}.goal b{font-family:'Barlow Condensed',sans-serif;font-size:24px}
+.lv{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px}
+.lv li{border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap;color:var(--mut)}
+.lv .got{background:var(--soft);color:var(--ink)}.lv .tgt{border-color:var(--acc);color:var(--acc);font-weight:600}
+.sets{display:grid;gap:8px;margin:0 0 10px}
+.set{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.set>span{width:52px;color:var(--mut);font-size:15px}
+.set label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.set input{width:84px;min-height:44px;font:600 18px Barlow,sans-serif;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.live{margin:10px 0 0;font-weight:600;min-height:1.5em}.live.ok{color:var(--acc)}
+.warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+details{margin-top:10px;font-size:15px}summary{cursor:pointer;color:var(--mut);min-height:32px}
+details .row{margin-top:8px;align-items:center}a{color:var(--acc)}
+.finish{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 90px}.finish .btn{min-height:56px;font-size:19px;padding:0 28px}
+.rest{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;max-width:640px}
+.lad{margin:0 0 26px}.lad ol{margin:8px 0 0;padding:0;list-style:none;border-top:1.5px solid var(--line)}
+.lad li{display:flex;gap:10px;align-items:baseline;padding:9px 4px;border-bottom:1px solid var(--line)}
+.lad li .n{font:800 18px 'Barlow Condensed',sans-serif;color:var(--mut);width:24px}.lad li .x{flex:1}.lad li .s{white-space:nowrap;color:var(--mut);font-size:15px}
+.lad li.me{background:var(--soft)}.lad li.me .n,.lad li.me .x{color:var(--acc);font-weight:600}
+.est{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+td.d{white-space:nowrap}
+.timer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:14px;align-items:center;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 10px 8px 20px;box-shadow:0 8px 30px #0004;z-index:5;max-width:calc(100vw - 24px)}
+.timer.show{display:flex}.timer .num{font-size:30px}.timer.go{background:var(--hi);color:#15171c}
+.timer button{min-height:44px;border-radius:999px;border:0;padding:0 14px;font:600 15px Barlow,sans-serif;background:var(--bg);color:var(--ink);cursor:pointer}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:6;max-width:calc(100vw - 24px)}
+.lg{border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px;margin:0 0 14px;max-width:760px}
+.lgd{font-size:24px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:6px}.lgd span{font:500 16px Barlow,sans-serif;color:var(--mut)}
+.lgx{padding:10px 0;border-top:1px solid var(--line)}.lgn{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.lgs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:8px 0}
+.lgs li{background:var(--soft);border-radius:10px;padding:4px 12px;display:flex;flex-direction:column;align-items:center;min-width:64px}
+.lgs li span{font-size:12px;color:var(--mut)}.lgs b{font:800 22px 'Barlow Condensed',sans-serif;white-space:nowrap}
+.lgt{margin:0;font-size:15px;color:var(--mut)}.lgt .pos{color:var(--acc);font-weight:600}.lvc{color:var(--ink);font-weight:600}.upc{background:var(--hi);color:#15171c;border-radius:4px;padding:0 6px;font-weight:600}
+.small{font-size:14px;color:var(--mut)}
+.bak{margin-top:28px;max-width:760px}.bak textarea{width:100%;min-height:120px;margin:10px 0;font:14px ui-monospace,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+@media(max-width:600px){h2{font-size:28px}.strip button{font-size:0;min-height:52px}.strip b{font-size:20px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5em}.stack td::before{content:attr(data-l);float:inline-start;width:4.5em;margin-inline-start:-5em;color:var(--mut)}}
+@media(prefers-reduced-motion:no-preference){.stairs .me{animation:rise .6s ease-out}@keyframes rise{from{transform:scaleY(.3);transform-origin:bottom}}}
+</style></head><body>
+<script id="state" type="application/json">{"v":1,"ts":0,"pos":0,"prog":{"push":{"step":4,"lvl":0,"miss":0},"legs":{"step":5,"lvl":0,"miss":0},"pull":{"step":4,"lvl":0,"miss":0},"squat":{"step":7,"lvl":0,"miss":0},"bridge":{"step":6,"lvl":0,"miss":0},"twist":{"step":2,"lvl":0,"miss":0}},"log":[],"last":null,"undo":null}</script>
+<script id="app">
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=(n,a,b,c,o)=>({n,lv:[a,b,c],side:!!(o&&o.s),est:!!(o&&o.e)});
+const S1={s:1},E={e:1},SE={s:1,e:1};
+const LAD={
+push:{n:'Pushups',url:'pushups',steps:[P('Wall Pushups',[2,20],[2,30],[3,50],E),P('Incline Pushups',[2,20],[2,30],[3,40]),P('Advanced Incline Pushups',[2,20],[2,30],[3,35]),P('Knee Pushups',[2,10],[2,20],[3,30]),P('Full Pushups',[2,5],[2,15],[3,25]),P('Narrow Pushups',[2,5],[2,10],[3,20]),P('Side-Staggered Pushups',[2,5],[2,10],[2,20],S1),P('Archer Pushups',[2,5],[2,9],[2,12],S1),P('Sliding One-Arm Pushups',[2,5],[2,9],[2,12],S1),P('One-Arm Pushups',[2,3],[2,6],[2,9],S1),P('Advanced One-Arm Pushups',[2,3],[2,6],[2,9],SE)]},
+legs:{n:'Leg Raises',url:'legraises',steps:[P('Knee Raises',[2,10],[2,20],[2,30],E),P('Advanced Knee Raises',[2,10],[2,20],[2,30],E),P('Alternating Leg Raises',[2,10],[2,15],[2,25]),P('Full Leg Raises',[2,5],[2,15],[2,25]),P('Tuck Plow Raises',[2,10],[2,15],[2,20]),P('Plow Raises',[2,10],[2,15],[2,20]),P('Hanging Knee Raises',[2,5],[2,10],[2,15]),P('Advanced Hanging Knee Raises',[2,5],[2,10],[2,15],E),P('Hanging Leg Raises',[2,5],[2,15],[2,25],E),P('Toe to Bars',[2,5],[2,15],[2,25],E)]},
+pull:{n:'Pullups',url:'pullups',steps:[P('Wall Pullups',[2,20],[2,30],[3,50],E),P('Horizontal Pullups',[2,10],[2,20],[3,30],E),P('Advanced Horizontal Pullups',[2,10],[2,15],[3,25],E),P('Jackknife Pullups',[2,5],[2,15],[3,20]),P('Full Pullups',[1,3],[2,6],[3,12]),P('Narrow Pullups',[2,3],[2,6],[3,9]),P('One Hand Pullups',[2,3],[2,6],[2,9],S1),P('Advanced One Hand Pullups',[2,3],[2,6],[2,9],SE),P('Archer Pullups',[2,3],[2,6],[2,9],S1),P('One Arm Pullups',[2,1],[2,3],[2,6],SE)]},
+squat:{n:'Squats',url:'squats',steps:[P('Jackknife Squats',[2,10],[2,20],[3,35],E),P('Assisted Squats',[2,10],[2,20],[3,30],E),P('Half Squats',[2,15],[2,30],[2,50],E),P('Full Squats',[2,10],[2,20],[2,30]),P('Narrow Squats',[2,10],[2,15],[2,30]),P('Side Staggered Squats',[2,10],[2,15],[2,20],S1),P('Front Staggered Squats',[2,7],[2,12],[2,15],S1),P('Assisted One Leg Squats',[2,5],[2,9],[2,12],SE),P('One Leg Chair Squats',[2,5],[2,9],[2,12],SE),P('One Leg Squats',[2,5],[2,9],[2,12],SE)]},
+bridge:{n:'Bridges',url:'bridges',steps:[P('Glute Bridges',[2,15],[2,30],[3,50],E),P('Straight Bridges',[2,10],[2,20],[3,30],E),P('Wall Bridges',[2,10],[2,20],[3,30],E),P('Incline Bridges',[2,10],[2,15],[2,25],E),P('Head Bridges',[2,5],[2,10],[2,25]),P('Full Bridges',[2,5],[2,10],[2,15]),P('Wheel Bridges',[2,5],[2,10],[2,15]),P('Tap Bridges',[2,5],[2,20],[2,30],S1),P('Wall Walking Bridges',[2,3],[2,6],[2,10],E),P('Stand to Stand Bridges',[2,1],[2,3],[2,5],E)]},
+twist:{n:'Twists',url:'twists',hold:1,steps:[P('Straight Leg Twists',[3,15],[3,30],[3,60],SE),P('Bent Leg Twists',[3,15],[3,30],[3,60],S1),P('Full Twists',[3,15],[3,30],[3,60],S1)]}
+};
+const DAYS={A:{n:'Push & core',ex:['push','legs']},B:{n:'Pull & legs',ex:['pull','squat']},C:{n:'Bridge & twist',ex:['bridge','twist']},R:{n:'Rest & stretch',ex:[]}};
+const SEQ=['A','B','C','A','B','C','R'];
+let S=JSON.parse($('#state').textContent);
+try{const ls=JSON.parse(localStorage.getItem('hc-state')||'null');if(ls&&ls.ts>S.ts)S=ls}catch(e){}
+let D;try{D=JSON.parse(localStorage.getItem('hc-draft')||'null')}catch(e){}
+if(!D||D.ts!==S.ts)D={ts:S.ts,v:{},n:{},pos:S.pos};
+let view='today',busy=false;
+const root=document.createElement('main');document.body.prepend(root);
+const tm=document.createElement('div');tm.className='timer';tm.innerHTML='<span class="lbl"></span><span class="num">0:00</span><button data-act="tstop">Stop</button>';document.body.append(tm);
+const ts=document.createElement('div');ts.className='toast';document.body.append(ts);
+const toast=t=>{ts.textContent=t;ts.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>ts.style.display='none',3500)};
+const today=()=>new Date().toLocaleDateString('en-CA');
+const daysSince=d=>Math.round((new Date(today())-new Date(d))/864e5);
+const cur=k=>LAD[k].steps[S.prog[k].step];
+const tIdx=k=>Math.min(S.prog[k].lvl,2);
+const unit=k=>LAD[k].hold?'s':'';
+const fmt=(k,[s,r],side)=>`${s} × ${r}${unit(k)}${side?' each side':''}`;
+const nSets=k=>Math.min(5,Math.max(2,cur(k).lv[2][0],D.n[k]||0));
+const num=v=>{if(v==null||v==='')return null;const t=String(v);if(t.includes(':')){const[m,x]=t.split(':');return(parseInt(m,10)||0)*60+(parseInt(x,10)||0)}const x=parseInt(t,10);return isNaN(x)?null:x};
+function vals(k){const st=cur(k),out=[],raw=[];for(let i=0;i<nSets(k);i++){if(st.side){const l=num(D.v[`${k}-${i}-l`]),r=num(D.v[`${k}-${i}-r`]);if(l===null&&r===null)continue;raw.push([l||0,r||0]);out.push(Math.min(l||0,r||0))}else{const x=num(D.v[`${k}-${i}`]);if(x===null)continue;raw.push(x);out.push(x)}}return{out,raw}}
+function score(st,v){for(let i=2;i>=0;i--){const[s,r]=st.lv[i];if(v.filter(x=>x>=r).length>=s)return i+1}return 0}
+const saveDraft=()=>{try{localStorage.setItem('hc-draft',JSON.stringify(D))}catch(e){}};
+function save(){S.ts=Date.now();D={ts:S.ts,v:{},n:{},pos:S.pos};saveDraft();let ok=true;try{localStorage.setItem('hc-state',JSON.stringify(S))}catch(e){ok=false}render();toast(ok?'Saved':'Could not save — storage blocked in this browser')}
+function pips(l){return'<span class="pips" aria-label="Level '+l+' of 3">'+[1,2,3].map(i=>`<i class="${i<=l?'on':''}"></i>`).join('')+'</span>'}
+function card(k){const L=LAD[k],p=S.prog[k],st=cur(k),ti=tIdx(k),tg=st.lv[ti],last=p.step===L.steps.length-1,mast=last&&p.lvl===3;
+const stairs=L.steps.map((s,i)=>`<span class="${i<p.step?'past':i===p.step?'me':''}" style="height:${18+82*(i+1)/L.steps.length}%" title="${esc(s.n)}"></span>`).join('');
+let rows='';for(let i=0;i<nSets(k);i++){const id=`${k}-${i}`;rows+=st.side?`<div class="set"><span>${L.hold?'Hold':'Set'} ${i+1}</span><label>L <input inputmode="${L.hold?'text':'numeric'}" placeholder="${L.hold?'sec':''}" data-f="${id}-l" value="${esc(D.v[id+'-l']??'')}" aria-label="Set ${i+1} left"></label><label>R <input inputmode="${L.hold?'text':'numeric'}" placeholder="${L.hold?'sec':''}" data-f="${id}-r" value="${esc(D.v[id+'-r']??'')}" aria-label="Set ${i+1} right"></label></div>`:`<div class="set"><span>Set ${i+1}</span><input inputmode="numeric" data-f="${id}" value="${esc(D.v[id]??'')}" aria-label="Set ${i+1} reps"><span class="small">reps</span></div>`}
+const tbtn=L.hold?`<button class="btn sm" data-act="timer" data-s="60" data-l="Hold">Hold 1:00</button><button class="btn sm" data-act="timer" data-s="30" data-l="Rest">Rest 0:30</button>`:`<button class="btn sm" data-act="timer" data-s="150" data-l="Rest">Rest 2:30</button><button class="btn sm ghost" data-act="timer" data-s="300" data-l="Next exercise">5:00</button>`;
+const warn=p.miss>=4&&p.step>0?`<p class="warn">Level 1 hasn't landed in ${p.miss} sessions. The program suggests an easier variation for a while. <button class="btn sm" data-act="adj" data-k="${k}" data-d="-1">Step down to ${esc(L.steps[p.step-1].n)}</button></p>`:'';
+return`<article class="card"><div class="ch"><span>${L.n} · step ${p.step+1} of ${L.steps.length}</span>${pips(p.lvl)}</div><h3>${esc(st.n)}${st.est?'<span class="est" title="Level 1–2 targets estimated">est.</span>':''}</h3><div class="stairs" aria-hidden="true">${stairs}</div>
+<p class="goal">${mast?'Top of the ladder — keep it at <b>Level 3</b>':`Today's goal: <b>Level ${ti+1} · ${fmt(k,tg,st.side)}</b>`}</p>
+<ol class="lv">${st.lv.map((l,i)=>`<li class="${i<p.lvl?'got':''} ${i===ti&&!mast?'tgt':''}">L${i+1} ${l[0]}×${l[1]}${unit(k)}</li>`).join('')}</ol>
+<div class="sets">${rows}</div><div class="row"><button class="btn sm ghost" data-act="add" data-k="${k}">+ Set</button>${tbtn}</div><p class="live" id="live-${k}"></p>${warn}
+<details><summary>Change step or see form guide</summary><div class="row">${p.step>0?`<button class="btn sm" data-act="adj" data-k="${k}" data-d="-1">← ${esc(L.steps[p.step-1].n)}</button>`:''}${!last?`<button class="btn sm" data-act="adj" data-k="${k}" data-d="1">${esc(L.steps[p.step+1].n)} →</button>`:''}<a href="https://www.hybridcalisthenics.com/${L.url}">${L.n} progressions on the site</a></div></details></article>`}
+function liveUpd(k){const el=$('#live-'+k);if(!el)return;const{out}=vals(k);if(!out.length){el.textContent='';el.className='live';return}const g=score(cur(k),out);el.className='live'+(g?' ok':'');el.textContent=g===3&&S.prog[k].step<LAD[k].steps.length-1?'Level 3 — you’ll move up a step when you finish':g?`So far: Level ${g}`:'Not at Level 1 yet — keep going, good form first'}
+function vToday(){const pos=D.pos??S.pos,id=SEQ[pos],day=DAYS[id];let h='';
+h+='<div class="strip" role="group" aria-label="Rotation">'+SEQ.map((d,i)=>`<button data-act="pick" data-i="${i}" class="${i<S.pos?'done':''} ${i===pos?'now':''}" aria-pressed="${i===pos}"><b>${d==='R'?'Rest':d}</b>${DAYS[d].n}</button>`).join('')+'</div>';
+if(S.last){h+=`<div class="sum"><strong>Last session · ${esc(S.last.d)} · ${DAYS[S.last.day].n}</strong><ul>${S.last.msgs.map(m=>`<li>${m.up?`<span class="up">${esc(m.t)}</span>`:esc(m.t)}</li>`).join('')}</ul>${S.undo?'<button class="btn sm ghost" data-act="undo">Undo that session</button>':''}</div>`}
+if(!S.log.length)h+='<p class="note">Welcome back. You’re starting at the steps you reached before. Log what you actually manage today; the app sets your level from it. Expect the numbers to be lower after a break — that’s normal.</p>';
+else if(daysSince(S.log[0].d)>14)h+=`<p class="note">It’s been ${daysSince(S.log[0].d)} days. Ease back in: good form over max reps today.</p>`;
+if(id==='R')return h+'<div class="rest"><h2>Rest &amp; stretch</h2><p>Day seven of the rotation. Some gentle stretching or a walk, then come back tomorrow for Day A.</p><button class="btn pri" data-act="rest">Done resting — next workout</button></div>';
+h+=`<div class="dayh"><span class="num">Day ${id}</span><h2>${day.n}</h2></div><p class="tempo">Tempo: 2s down · 1s pause · 2s up · 1s pause. 2–3 sets each, as many good reps as you can. Rest 2–3 min between sets, 5 min between exercises.</p>`;
+h+='<div class="grid">'+day.ex.map(card).join('')+'</div>';
+return h+`<div class="finish"><button class="btn pri" data-act="finish">Finish workout</button><span class="small">Saves your sets, updates levels and serves the next day.</span></div>`}
+function vLad(){return Object.keys(LAD).map(k=>{const L=LAD[k],p=S.prog[k];return`<section class="lad"><h3>${L.n}</h3><ol>${L.steps.map((s,i)=>`<li class="${i===p.step?'me':''}"><span class="n">${i+1}</span><span class="x">${esc(s.n)}${s.est?'<span class="est">est.</span>':''}${i===p.step?` · you, Level ${p.lvl}`:''}</span><span class="s">L3: ${fmt(k,s.lv[2],s.side)}</span></li>`).join('')}</ol></section>`}).join('')+'<p class="small">Steps marked est. have the Level 3 standard from the site, with Level 1–2 targets estimated. Level 3 is always what moves you up.</p>'}
+function vBak(){return`<section class="bak"><h3>Backup</h3><p class="small">Your log lives only on this phone. Copy a backup now and then, and paste it somewhere safe (a note or a message to yourself).</p><div class="row"><button class="btn sm" data-act="bak">Copy backup</button><button class="btn sm ghost" data-act="resto">Restore from backup…</button></div><div id="bakbox"></div></section>`}
+function vLog(){if(!S.log.length)return'<p>No workouts logged yet. Your first one shows up here.</p>'+vBak();
+const prev={},rows=[...S.log].reverse().map(e=>({e,ex:e.ex.map(x=>{const tot=x.raw.reduce((a,r)=>a+(Array.isArray(r)?r[0]+r[1]:r),0),key=x.k+'-'+x.s,d=key in prev?tot-prev[key]:null;prev[key]=tot;return{x,tot,d}})})).reverse();
+return rows.slice(0,120).map(({e,ex})=>`<section class="lg"><h3 class="lgd">${esc(new Date(e.d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))} <span>${e.day==='R'?'Rest day':esc('Day '+e.day+' · '+DAYS[e.day].n)}</span></h3>${ex.map(({x,tot,d})=>{const L=LAD[x.k],s=L.steps[x.s],u=L.hold?' s':' reps';return`<div class="lgx"><div class="lgn"><strong>${esc(s.n)}</strong><span class="small">${L.n} · step ${x.s+1}</span></div><ol class="lgs">${x.raw.map((r,i)=>`<li><span>${L.hold?'Hold':'Set'} ${i+1}</span><b>${Array.isArray(r)?'L '+r[0]+' · R '+r[1]:r}</b></li>`).join('')}</ol><p class="lgt">Total ${tot}${u}${d===null?'':` · <span class="${d>0?'pos':''}">${d>0?'+':''}${d} vs last time</span>`} · <span class="lvc">Level ${x.g}</span>${x.up?' <span class="upc">moved up a step</span>':''}</p></div>`}).join('')||'<p class="small">Rest &amp; stretch</p>'}</section>`).join('')+vBak()}
+function render(){const y=scrollY;root.innerHTML=`<header class="band top"><div><p class="kick">Hybrid Routine 2.0 · 6 days on, 1 rest</p><h1>Calisthenics Log</h1></div><nav class="tabs">${[['today','Today'],['lad','Ladders'],['log','Log']].map(([v,t])=>`<button data-act="view" data-v="${v}" aria-pressed="${view===v}">${t}</button>`).join('')}</nav></header><div class="band">${view==='today'?vToday():view==='lad'?vLad():vLog()}</div>`;if(view==='today')Object.keys(LAD).forEach(liveUpd);scrollTo(0,y)}
+function finish(){if(busy)return;const pos=D.pos??S.pos,id=SEQ[pos],snap=JSON.stringify(Object.assign({},S,{undo:null}));const e={d:today(),day:id,ex:[]},msgs=[];
+for(const k of DAYS[id].ex){const{out,raw}=vals(k),L=LAD[k],p=S.prog[k],st=cur(k);if(!out.length){msgs.push({t:`${L.n}: skipped`});continue}
+const g=score(st,out);const x={k,s:p.step,raw,g};
+if(g===3&&p.step<L.steps.length-1){p.step++;p.lvl=0;p.miss=0;x.up=1;msgs.push({up:1,t:`${st.n}: Level 3! Next time you move up to ${L.steps[p.step].n}.`})}
+else{msgs.push({t:g?`${st.n}: Level ${g}${g>p.lvl?' — up from last time':''}`:`${st.n}: under Level 1 this time`});p.lvl=g;p.miss=g?0:(p.miss||0)+1}
+e.ex.push(x)}
+if(!e.ex.length){toast('Log at least one set first');return}
+S.log.unshift(e);S.log=S.log.slice(0,500);S.pos=(pos+1)%7;S.last={d:e.d,day:id,msgs};S.undo=snap;scrollTo(0,0);save()}
+let T=null,ac=null;
+function beep(){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);o.start();o.stop(ac.currentTime+.35)}catch(e){}}
+function tick(){const left=Math.max(0,Math.ceil((T.end-Date.now())/1000));tm.querySelector('.num').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(T.h);tm.classList.add('go');tm.querySelector('.lbl').textContent='Go';beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+function timer(sec,l){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(T)clearInterval(T.h);T={end:Date.now()+sec*1000};tm.classList.remove('go');tm.classList.add('show');tm.querySelector('.lbl').textContent=l;tick();T.h=setInterval(tick,250)}
+document.addEventListener('input',ev=>{const f=ev.target.dataset&&ev.target.dataset.f;if(!f)return;D.v[f]=ev.target.value.replace(/[^\d:]/g,'');saveDraft();liveUpd(f.split('-')[0])});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k;
+if(a==='view'){view=b.dataset.v;render();scrollTo(0,0)}
+else if(a==='pick'){D.pos=+b.dataset.i;saveDraft();render()}
+else if(a==='add'){D.n[k]=nSets(k)+1;saveDraft();render()}
+else if(a==='timer')timer(+b.dataset.s,b.dataset.l);
+else if(a==='tstop'){if(T)clearInterval(T.h);tm.classList.remove('show','go')}
+else if(a==='finish')finish();
+else if(a==='rest'){if(busy)return;S.undo=JSON.stringify(Object.assign({},S,{undo:null}));S.log.unshift({d:today(),day:'R',ex:[]});S.pos=((D.pos??S.pos)+1)%7;S.last={d:today(),day:'R',msgs:[{t:'Rest day logged.'}]};save()}
+else if(a==='undo'){if(busy||!S.undo)return;S=JSON.parse(S.undo);S.undo=null;S.last=null;save();toast('Last session undone')}
+else if(a==='bak'){const t=JSON.stringify(Object.assign({},S,{undo:null}));const box=$('#bakbox');box.innerHTML='<textarea readonly aria-label="Backup text"></textarea>';const ta=box.querySelector('textarea');ta.value=t;ta.select();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Backup copied — paste it somewhere safe'),()=>toast('Select the text below and copy it'))}
+else if(a==='resto'){$('#bakbox').innerHTML='<textarea aria-label="Paste backup"></textarea><button class="btn sm pri" data-act="resto2">Replace my log with this backup</button>'}
+else if(a==='resto2'){try{const n=JSON.parse($('#bakbox textarea').value);if(!n||!n.prog||!Array.isArray(n.log))throw 0;S=n;S.undo=null;S.last=null;save();toast('Backup restored')}catch(e){toast('That doesn\u2019t look like a backup from this app')}}
+else if(a==='adj'){const L=LAD[k],p=S.prog[k],n=Math.max(0,Math.min(L.steps.length-1,p.step+(+b.dataset.d)));if(n===p.step)return;S.undo=JSON.stringify(Object.assign({},S,{undo:null}));p.step=n;p.lvl=0;p.miss=0;S.last={d:today(),day:SEQ[D.pos??S.pos],msgs:[{t:`${L.n}: switched to ${L.steps[n].n}`}]};save()}});
+render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
